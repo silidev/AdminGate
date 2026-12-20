@@ -13,6 +13,9 @@ Many Windows tasks briefly need administrator privileges. Instead of blindly cli
   - Use **Mark tab as seen** or **Mark all seen & close** to clear reviewed entries and hide the window again.
   - Use **Copy with Prompt** to copy the displayed log together with a security-review prompt for an independent AI check.
   - The **History** tab keeps the full log from `%LOCALAPPDATA%\AdminGate\audit.jsonl` accessible at any time.
+- **Audit Logging:**
+  - Inline commands and `-File` scripts are logged with their **complete content** in `%LOCALAPPDATA%\AdminGate\audit.jsonl`, the log window, and **Copy with Prompt**.
+  - The destructive-command guard also scans the body of `-File` scripts before execution.
 - **Destructive Command Guard:**
   - Commands matching risky patterns (e.g., `diskpart`, `format`, `bcdedit`, `reg delete HKLM\...`, or system restarts) pause behind a confirmation bar (**Approve** / **Deny**) instead of executing immediately.
 
@@ -21,6 +24,10 @@ Run once from an elevated PowerShell prompt:
 ```powershell
 pwsh -NoProfile -File ".\scripts\Install-AdminGateTask.ps1"
 ```
+
+## Antigravity Plugin / Skill
+This repository also ships as an Antigravity plugin (`plugin.json`) with the bundled `admin-elevation` skill at `skills/admin-elevation/SKILL.md`.
+Add `AdminGate` to your `plugins.json` `include_only` list to use the exact same skill directly from this repo with no duplicate copies.
 
 ## Tested On
 - Windows 10 Pro (64-bit)

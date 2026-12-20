@@ -1,0 +1,10 @@
+{
+  "name": "AdminGate",
+  "displayName": "AdminGate",
+  "description": "Elevated Windows system tray runner with zero UAC prompts, full script/command audit logging, destructive command confirmation, and the admin-elevation skill.",
+  "version": "1.1.0",
+  "suggestedPrompts": [
+    "Run a command that requires Windows admin rights via AdminGate",
+    "Check AdminGate audit log status"
+  ]
+}

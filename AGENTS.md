@@ -10,7 +10,8 @@ Dependency-free Python 3.11+ elevated Windows system tray application (`ctypes` 
 
 - `admin_gate/config.py`: Persists `AdminGateConfig` (`enabled`, `confirm_destructive`, `destructive_patterns`, `command_timeout_seconds`, `max_output_bytes`, `show_window_without_focus`) in `config.json` and `ServerInfo` (`port`, `pid`, `token`) in `server.json`.
 - `admin_gate/guard.py`: Case-insensitive regex matcher (`match_destructive`) for destructive OS commands (`diskpart`, `format X:`, `bcdedit`, `reg delete HKLM\...`, `cipher /w`, `vssadmin delete shadows`, `wbadmin delete`, `Clear-Disk`, `Format-Volume`, `Remove-Partition`, `Stop-Computer`/`Restart-Computer`/`shutdown /s|/r`).
-- `admin_gate/audit.py`: Thread-safe JSONL append (`append_audit_entry`) and history reader (`load_recent_entries`) for `audit.jsonl`.
+- `plugin.json` & `skills/admin-elevation/SKILL.md`: Antigravity plugin manifest and bundled `admin-elevation` skill (single source of truth; loaded via `plugins.json` `include_only`).
+- `admin_gate/audit.py`: Thread-safe JSONL append (`append_audit_entry`), full script content embedding (`format_command_for_audit`), and history reader (`load_recent_entries`) for `audit.jsonl`.
 - `admin_gate/executor.py`: Subprocess runner (`pwsh`, `powershell`, `cmd`) with `CREATE_NO_WINDOW`, timeout handling, and UTF-8 output truncation.
 - `admin_gate/ipc.py`: `AdminGateServer` bound to `127.0.0.1:0`, authenticated via 256-bit hex token (`hmac.compare_digest`). Returns exit code `126` (`ADMINGATE_PAUSED`) when paused, `1223` (`ADMINGATE_DENIED`) when destructive confirmation is rejected/timed out, and `125` (`ADMINGATE_UNAVAILABLE`) on client connection failure.
 - `admin_gate/client.py` & `cli.py`: Local client resolving conversation title via `ConversationService/GetConversation` (`ANTIGRAVITY_CONVERSATION_ID` / `ANTIGRAVITY_LS_ADDRESS` / `ANTIGRAVITY_CSRF_TOKEN`) and sending newline-delimited JSON requests.
