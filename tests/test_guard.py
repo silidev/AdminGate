@@ -24,7 +24,7 @@ class TestGuard(unittest.TestCase):
     def test_allows_harmless_commands(self) -> None:
         samples = [
             "Get-Service -Name Spooler",
-            "Remove-Item C:\\Users\\helge\\AppData\\Local\\Temp\\test.ps1 -Force",
+            "Remove-Item C:\\Users\\example\\AppData\\Local\\Temp\\test.ps1 -Force",
             "Register-ScheduledTask -TaskName AdminGate-Tray",
             "reg query HKLM\\Software\\Microsoft",
         ]

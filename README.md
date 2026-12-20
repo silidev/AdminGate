@@ -1,31 +1,32 @@
-# AdminGate (`AGA`)
+# AdminGate
 
 ## Motivation
+Many Windows tasks briefly need administrator privileges. Instead of blindly clicking through UAC prompts without seeing the exact command—or losing track of what ran with elevated rights—**AdminGate** runs once with admin privileges in the system tray. Every command is logged in full, and unseen executions appear grouped by conversation in a single review window.
 
-Viele Aufgaben auf Windows brauchen kurz Administratorrechte. Statt jedes Mal einen UAC-Dialog wegzuklicken, ohne den eigentlichen Befehl zu sehen oder später nachlesen zu können, läuft **AdminGate** einmalig mit Adminrechten im System-Tray. Jede Aktion wird vollständig protokolliert und noch ungesehene Ausführungen erscheinen übersichtlich in einem einzigen Fenster – getrennt nach Konversation.
+## Usage
+- **System Tray:**
+  - **Left-click:** Opens the log window in the foreground.
+  - **Right-click:** Menu to open the window, toggle pause/active (`AdminGate aktiv`), open the audit log, open `config.json`, or exit.
+  - **Icon colors:** Blue = active, Orange = unseen actions, Red (`!`) = destructive command awaiting approval, Gray = paused.
+- **Log Window:**
+  - Each active conversation gets its own tab, appending new commands at the bottom.
+  - Use **Mark tab as seen** or **Mark all seen & close** to clear reviewed entries and hide the window again.
+  - Use **Copy with Prompt** to copy the displayed log together with a security-review prompt for an independent AI check.
+  - The **History** tab keeps the full log from `%LOCALAPPDATA%\AdminGate\audit.jsonl` accessible at any time.
+- **Destructive Command Guard:**
+  - Commands matching risky patterns (e.g., `diskpart`, `format`, `bcdedit`, `reg delete HKLM\...`, or system restarts) pause behind a confirmation bar (**Approve** / **Deny**) instead of executing immediately.
 
-## Bedienung
-
-- **System-Tray:**
-  - **Linksklick:** Öffnet das Protokollfenster im Vordergrund.
-  - **Rechtsklick:** Menü für `Fenster öffnen`, `AdminGate aktiv` (Pause/Aktiv-Schalter), `Audit-Log öffnen`, `config.json öffnen` und `Beenden`.
-  - **Icon-Farben:** Blau = aktiv, Orange = ungesehene Aktionen, Rot (`!`) = destruktiver Befehl wartet auf Freigabe, Grau = pausiert.
-- **Protokollfenster:**
-  - Für jede aktive Konversation entsteht ein eigener Tab (`● Titel (Anzahl)`), in dem neue Befehle immer unten angehängt werden.
-  - Über **„Tab als gesehen markieren“** oder **„Alle gesehen & schließen“** räumst du gesehene Einträge weg; das Fenster blendet sich dann wieder aus.
-  - Über **„Copy with Prompt“** kopierst du den gesamten angezeigten Inhalt inklusive eines Prüf-Prompts für eine unabhängige KI-Sicherheitskontrolle in die Zwischenablage.
-  - Im Tab **„Verlauf“** bleibt die gesamte Historie aus `%LOCALAPPDATA%\AdminGate\audit.jsonl` jederzeit abrufbar.
-- **Schutz vor destruktiven Befehlen:**
-  - Befehle wie `diskpart`, `format`, `bcdedit`, `reg delete HKLM\...` oder System-Neustarts werden nicht blind ausgeführt, sondern blenden im jeweiligen Tab eine rote Bestätigungsleiste (**Freigeben** / **Ablehnen**) ein.
-
-## Installation (Autostart ohne UAC)
-
-Einmalig erhöht ausführen:
-
+## Installation (Autostart without UAC)
+Run once from an elevated PowerShell prompt:
 ```powershell
-pwsh -NoProfile -File "L:\Dropbox\Prog\antigravity\AdminGate\scripts\Install-AdminGateTask.ps1"
+pwsh -NoProfile -File ".\scripts\Install-AdminGateTask.ps1"
 ```
 
-## In Testing
+## Tested On
+- Windows 10 Pro (64-bit)
+- PowerShell 7 (`pwsh`)
+- Python 3.11
 
-- Erstinstallation & End-to-End-Test mit automatischer Admin-Ausführung, Tab-Anzeige und Audit-Log.
+## More Antigravity Tools
+- Web catalog: [silidev.github.io/#antigravity](https://silidev.github.io/#antigravity)
+- Curated index: [github.com/silidev/agyTools](https://github.com/silidev/agyTools)
