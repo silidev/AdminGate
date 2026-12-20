@@ -12,6 +12,7 @@ from typing import Any, Callable
 
 from .audit import AuditEntry, load_recent_entries
 from .ipc import ConfirmRequest
+from .review_prompt import build_review_clipboard_text
 from .win32_api import (
     flash_taskbar,
     hide_window,
@@ -76,8 +77,12 @@ class AdminGateWindow:
         bar = ttk.Frame(parent)
         bar.pack(fill=tk.X, padx=4, pady=4)
         ttk.Button(bar, text="Aktualisieren", command=self._refresh_history).pack(side=tk.LEFT, padx=(0, 6))
-        ttk.Button(bar, text="Log-Ordner öffnen", command=lambda: open_path(self._audit_path.parent)).pack(side=tk.LEFT)
-        return self._create_scrolled_text(parent)
+        ttk.Button(bar, text="Log-Ordner öffnen", command=lambda: open_path(self._audit_path.parent)).pack(side=tk.LEFT, padx=(0, 6))
+        text = self._create_scrolled_text(parent)
+        copy_btn = ttk.Button(bar, text="Copy with Prompt")
+        copy_btn.config(command=lambda b=copy_btn, t=text: self._copy_with_prompt("Verlauf", t, b))
+        copy_btn.pack(side=tk.LEFT)
+        return text
 
     def _create_scrolled_text(self, parent: ttk.Frame) -> tk.Text:
         container = ttk.Frame(parent)
@@ -160,7 +165,9 @@ class AdminGateWindow:
         ttk.Button(
             bar, text="Alle gesehen & schließen",
             command=self._dismiss_all_tabs,
-        ).pack(side=tk.LEFT)
+        ).pack(side=tk.LEFT, padx=(0, 6))
+        copy_btn = ttk.Button(bar, text="Copy with Prompt")
+        copy_btn.pack(side=tk.LEFT)
 
         confirm_bar = tk.Frame(frame, bg="#4a1d1d", padx=8, pady=6)
         confirm_label = tk.Label(
@@ -180,6 +187,11 @@ class AdminGateWindow:
         ).pack(side=tk.LEFT)
 
         text = self._create_scrolled_text(frame)
+        copy_btn.config(
+            command=lambda cid=conv_id, b=copy_btn, t=text: self._copy_with_prompt(
+                self._tabs[cid].title if cid in self._tabs else title, t, b
+            )
+        )
         insert_idx = max(0, self._notebook.index("end") - 1)
         self._notebook.insert(insert_idx, frame, text=title[:28])
         tab = _TabState(
@@ -266,6 +278,18 @@ class AdminGateWindow:
     def _dismiss_all_tabs(self) -> None:
         for conv_id in list(self._tabs.keys()):
             self._dismiss_tab(conv_id)
+
+    def _copy_with_prompt(self, title: str, text_widget: tk.Text, button: ttk.Button) -> None:
+        raw_log = text_widget.get("1.0", tk.END).strip()
+        payload = build_review_clipboard_text(title, raw_log)
+        self._root.clipboard_clear()
+        self._root.clipboard_append(payload)
+        self._root.update_idletasks()
+        button.config(text="Kopiert ✓")
+        self._root.after(
+            1500,
+            lambda b=button: b.winfo_exists() and b.config(text="Copy with Prompt"),
+        )
 
     def _append_entry_to_text(self, widget: tk.Text, entry: AuditEntry) -> None:
         status_tag = "ok" if entry.status == "ok" else ("warn" if entry.status in ("paused", "denied") else "error")

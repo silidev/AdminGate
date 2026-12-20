@@ -13,6 +13,7 @@ Viele Aufgaben auf Windows brauchen kurz Administratorrechte. Statt jedes Mal ei
 - **Protokollfenster:**
   - Für jede aktive Konversation entsteht ein eigener Tab (`● Titel (Anzahl)`), in dem neue Befehle immer unten angehängt werden.
   - Über **„Tab als gesehen markieren“** oder **„Alle gesehen & schließen“** räumst du gesehene Einträge weg; das Fenster blendet sich dann wieder aus.
+  - Über **„Copy with Prompt“** kopierst du den gesamten angezeigten Inhalt inklusive eines Prüf-Prompts für eine unabhängige KI-Sicherheitskontrolle in die Zwischenablage.
   - Im Tab **„Verlauf“** bleibt die gesamte Historie aus `%LOCALAPPDATA%\AdminGate\audit.jsonl` jederzeit abrufbar.
 - **Schutz vor destruktiven Befehlen:**
   - Befehle wie `diskpart`, `format`, `bcdedit`, `reg delete HKLM\...` oder System-Neustarts werden nicht blind ausgeführt, sondern blenden im jeweiligen Tab eine rote Bestätigungsleiste (**Freigeben** / **Ablehnen**) ein.

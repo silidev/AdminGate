@@ -15,7 +15,7 @@ Dependency-free Python 3.11+ elevated Windows system tray application (`ctypes` 
 - `admin_gate/ipc.py`: `AdminGateServer` bound to `127.0.0.1:0`, authenticated via 256-bit hex token (`hmac.compare_digest`). Returns exit code `126` (`ADMINGATE_PAUSED`) when paused, `1223` (`ADMINGATE_DENIED`) when destructive confirmation is rejected/timed out, and `125` (`ADMINGATE_UNAVAILABLE`) on client connection failure.
 - `admin_gate/client.py` & `cli.py`: Local client resolving conversation title via `ConversationService/GetConversation` (`ANTIGRAVITY_CONVERSATION_ID` / `ANTIGRAVITY_LS_ADDRESS` / `ANTIGRAVITY_CSRF_TOKEN`) and sending newline-delimited JSON requests.
 - `admin_gate/win32_api.py`, `admin_gate/icons.py`, `admin_gate/tray.py`: Dedicated Win32 tray thread (`Shell_NotifyIconW` with `NIF_GUID`, `TaskbarCreated` recovery, `NotifyIconSettings\IsPromoted`), 4 icon states (`active`, `unread`, `confirm`, `paused`), and non-focus-stealing window reveal (`SW_SHOWNA` + `FlashWindowEx`).
-- `admin_gate/ui.py`: Single `tkinter`/`ttk.Notebook` window with per-conversation unseen tabs, bottom-appended entries, destructive command confirmation bar (`Freigeben` / `Ablehnen`), and `Verlauf` tab.
+- `admin_gate/ui.py` & `admin_gate/review_prompt.py`: Single `tkinter`/`ttk.Notebook` window with per-conversation unseen tabs, bottom-appended entries, destructive command confirmation bar (`Freigeben` / `Ablehnen`), `Copy with Prompt` clipboard audit export, and `Verlauf` tab.
 - `scripts/Invoke-AdminGate.ps1`: PowerShell wrapper for `cli.py`.
 - `scripts/Install-AdminGateTask.ps1`: Registers `AdminGate-Tray` Scheduled Task (`AtLogOn`, `RunLevel Highest`) and Start Menu shortcut `AdminGate (AGA).lnk`.
 
