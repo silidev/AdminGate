@@ -58,6 +58,20 @@ def now_iso() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+def format_command_for_audit(command: str, file_path: str | None) -> str:
+    """Return the audited command string, embedding full script content for -File calls."""
+    if command:
+        return command
+    if not file_path:
+        return ""
+    header = f"-File {file_path}"
+    try:
+        content = Path(file_path).read_text(encoding="utf-8-sig", errors="replace").rstrip()
+    except OSError as exc:
+        return f"{header}\n[ADMINGATE_AUDIT_WARNING: Could not read script file: {exc}]"
+    return f"{header}\n--- Script Content ---\n{content}\n--- End Script ---"
+
+
 def append_audit_entry(entry: AuditEntry, path: Path) -> None:
     """Append an AuditEntry as a single JSON line in a thread-safe manner."""
     path.parent.mkdir(parents=True, exist_ok=True)

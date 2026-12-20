@@ -108,6 +108,68 @@ class TestIpc(unittest.TestCase):
             finally:
                 server.stop()
 
+    def test_file_script_logs_full_content_and_guards_destructive(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            audit_path = tmp_path / "audit.jsonl"
+            server_path = tmp_path / "server.json"
+            ok_script = tmp_path / "ok.cmd"
+            ok_script.write_text("@echo off\necho from-script-file\n", encoding="utf-8")
+            bad_script = tmp_path / "bad.cmd"
+            bad_script.write_text("@echo off\nbcdedit /enum\n", encoding="utf-8")
+            missing_script = tmp_path / "missing.cmd"
+
+            cfg = AdminGateConfig(enabled=True, confirm_destructive=True)
+            seen_confirm: list[ConfirmRequest] = []
+
+            def confirm_cb(req: ConfirmRequest) -> bool:
+                seen_confirm.append(req)
+                return False
+
+            server = AdminGateServer(
+                get_config=lambda: cfg,
+                audit_path=audit_path,
+                confirm_callback=confirm_cb,
+                token="tok",
+            )
+            server.start()
+            try:
+                write_server_info(server.port, 1234, "tok", server_path)
+                resp = run_remote_command(
+                    file_path=str(ok_script),
+                    shell="cmd",
+                    working_dir=tmp,
+                    server_path=server_path,
+                )
+                self.assertEqual(resp["exitCode"], 0)
+                self.assertIn("from-script-file", resp["stdout"])
+
+                denied = run_remote_command(
+                    file_path=str(bad_script),
+                    shell="cmd",
+                    working_dir=tmp,
+                    server_path=server_path,
+                )
+                self.assertEqual(denied["exitCode"], 1223)
+                self.assertEqual(len(seen_confirm), 1)
+                self.assertIn("bcdedit /enum", seen_confirm[0].command)
+
+                run_remote_command(
+                    file_path=str(missing_script),
+                    shell="cmd",
+                    working_dir=tmp,
+                    server_path=server_path,
+                )
+
+                entries = load_recent_entries(audit_path, limit=10)
+                self.assertEqual(len(entries), 3)
+                self.assertIn("echo from-script-file", entries[0].command)
+                self.assertIn("--- Script Content ---", entries[0].command)
+                self.assertIn("bcdedit /enum", entries[1].command)
+                self.assertIn("ADMINGATE_AUDIT_WARNING", entries[2].command)
+            finally:
+                server.stop()
+
 
 if __name__ == "__main__":
     unittest.main()

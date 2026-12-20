@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
-from .audit import AuditEntry, append_audit_entry, now_iso
+from .audit import AuditEntry, append_audit_entry, format_command_for_audit, now_iso
 from .config import AdminGateConfig
 from .executor import execute_command
 from .guard import match_destructive
@@ -123,7 +123,7 @@ class AdminGateServer:
         file_path = str(req["file_path"]) if req.get("file_path") else None
         working_dir = str(req.get("working_dir") or "")
         timeout = min(cfg.command_timeout_seconds, max(5, int(req.get("timeout_seconds") or cfg.command_timeout_seconds)))
-        display_cmd = command if command else f"-File {file_path or ''}"
+        display_cmd = format_command_for_audit(command, file_path)
 
         if not cfg.enabled:
             msg = "ADMINGATE_PAUSED: AdminGate is currently paused in the system tray."
