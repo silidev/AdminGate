@@ -1,0 +1,34 @@
+# AGENTS.md — AdminGate (`AGA`)
+
+- **Project code:** `AGA`
+- **Git layout:** Split repo (`D:/helge/git-repos/AdminGate.git` via `.git` pointer on `L:`).
+- **Runtime data:** `%LOCALAPPDATA%\AdminGate\` (`config.json`, `server.json`, `audit.jsonl`).
+
+## Architecture
+
+Dependency-free Python 3.11+ elevated Windows system tray application (`ctypes` + `tkinter` + `socketserver`):
+
+- `admin_gate/config.py`: Persists `AdminGateConfig` (`enabled`, `confirm_destructive`, `destructive_patterns`, `command_timeout_seconds`, `max_output_bytes`, `show_window_without_focus`) in `config.json` and `ServerInfo` (`port`, `pid`, `token`) in `server.json`.
+- `admin_gate/guard.py`: Case-insensitive regex matcher (`match_destructive`) for destructive OS commands (`diskpart`, `format X:`, `bcdedit`, `reg delete HKLM\...`, `cipher /w`, `vssadmin delete shadows`, `wbadmin delete`, `Clear-Disk`, `Format-Volume`, `Remove-Partition`, `Stop-Computer`/`Restart-Computer`/`shutdown /s|/r`).
+- `admin_gate/audit.py`: Thread-safe JSONL append (`append_audit_entry`) and history reader (`load_recent_entries`) for `audit.jsonl`.
+- `admin_gate/executor.py`: Subprocess runner (`pwsh`, `powershell`, `cmd`) with `CREATE_NO_WINDOW`, timeout handling, and UTF-8 output truncation.
+- `admin_gate/ipc.py`: `AdminGateServer` bound to `127.0.0.1:0`, authenticated via 256-bit hex token (`hmac.compare_digest`). Returns exit code `126` (`ADMINGATE_PAUSED`) when paused, `1223` (`ADMINGATE_DENIED`) when destructive confirmation is rejected/timed out, and `125` (`ADMINGATE_UNAVAILABLE`) on client connection failure.
+- `admin_gate/client.py` & `cli.py`: Local client resolving conversation title via `ConversationService/GetConversation` (`ANTIGRAVITY_CONVERSATION_ID` / `ANTIGRAVITY_LS_ADDRESS` / `ANTIGRAVITY_CSRF_TOKEN`) and sending newline-delimited JSON requests.
+- `admin_gate/win32_api.py`, `admin_gate/icons.py`, `admin_gate/tray.py`: Dedicated Win32 tray thread (`Shell_NotifyIconW` with `NIF_GUID`, `TaskbarCreated` recovery, `NotifyIconSettings\IsPromoted`), 4 icon states (`active`, `unread`, `confirm`, `paused`), and non-focus-stealing window reveal (`SW_SHOWNA` + `FlashWindowEx`).
+- `admin_gate/ui.py`: Single `tkinter`/`ttk.Notebook` window with per-conversation unseen tabs, bottom-appended entries, destructive command confirmation bar (`Freigeben` / `Ablehnen`), and `Verlauf` tab.
+- `scripts/Invoke-AdminGate.ps1`: PowerShell wrapper for `cli.py`.
+- `scripts/Install-AdminGateTask.ps1`: Registers `AdminGate-Tray` Scheduled Task (`AtLogOn`, `RunLevel Highest`) and Start Menu shortcut `AdminGate (AGA).lnk`.
+
+## Restarting the Tray Process
+
+WHEN restarting `AdminGate` after code changes -> stop the elevated `pythonw.exe` process via AdminGate itself (or `gsudo`) and start the Scheduled Task:
+
+```powershell
+Start-ScheduledTask -TaskName 'AdminGate-Tray'
+```
+
+## Testing
+
+```powershell
+python -m unittest discover -s "L:\Dropbox\Prog\antigravity\AdminGate\tests" -v
+```
