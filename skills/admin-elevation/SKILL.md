@@ -20,7 +20,6 @@ description: >-
   pwsh -NoProfile -File "<AdminGate>\scripts\Invoke-AdminGate.ps1" -Command "<cmd>"
   ```
 - Script file / Windows PowerShell / CMD: add `-File "<script.ps1>"`, `-UseWindowsPowerShell`, or `-Cmd`; optional `-WorkingDirectory "<path>"`, `-Title "<tab title>"`, `-TimeoutSeconds <int>`.
-- `-File` executions log the **complete script content** (and run the destructive-command guard against the script body, not just the file path).
 - Automatically tags the current `ANTIGRAVITY_CONVERSATION_ID` to its own tab in the AdminGate window and logs full command/script content + output to `%LOCALAPPDATA%\AdminGate\audit.jsonl`.
 
 ## Fallback (Visible UAC Window): `Start-Process -Verb RunAs`
