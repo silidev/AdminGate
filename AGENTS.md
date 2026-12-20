@@ -21,10 +21,10 @@ Dependency-free Python 3.11+ elevated Windows system tray application (`ctypes` 
 
 ## Restarting the Tray Process
 
-WHEN restarting `AdminGate` after code changes -> stop the elevated `pythonw.exe` process via AdminGate itself (or `gsudo`) and start the Scheduled Task:
+WHEN restarting `AdminGate` after code changes -> run `scripts/Restart-AdminGate.ps1` (if running inside AdminGate itself, launch it detached with `-DelayMs 400` so the IPC reply finishes before `pythonw.exe` exits; if AdminGate is stopped, run it via `gsudo`):
 
 ```powershell
-Start-ScheduledTask -TaskName 'AdminGate-Tray'
+pwsh -NoProfile -File "L:\Dropbox\Prog\antigravity\AdminGate\scripts\Restart-AdminGate.ps1"
 ```
 
 ## Testing

@@ -42,6 +42,7 @@ SWP_SHOWWINDOW = 0x0040
 
 FLASHW_TRAY = 0x00000002
 FLASHW_TIMERNOFG = 0x0000000C
+GA_ROOT = 2
 ERROR_ALREADY_EXISTS = 183
 
 WNDPROC = ctypes.WINFUNCTYPE(
@@ -133,6 +134,8 @@ user32.SetWindowPos.argtypes = [
     ctypes.c_int, ctypes.c_int, wintypes.UINT,
 ]
 user32.FlashWindowEx.argtypes = [ctypes.POINTER(FLASHWINFO)]
+user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+user32.GetAncestor.restype = wintypes.HWND
 shell32.Shell_NotifyIconW.argtypes = [wintypes.DWORD, ctypes.POINTER(NOTIFYICONDATAW)]
 shell32.Shell_NotifyIconW.restype = wintypes.BOOL
 shell32.IsUserAnAdmin.argtypes = []
@@ -144,6 +147,14 @@ kernel32.CreateMutexW.restype = wintypes.HANDLE
 def is_user_admin() -> bool:
     """Return True if the current process is elevated."""
     return bool(shell32.IsUserAnAdmin())
+
+
+def get_toplevel_hwnd(hwnd: int) -> int:
+    """Return the outer top-level Win32 frame HWND for a Tk window."""
+    if not hwnd:
+        return 0
+    root = int(user32.GetAncestor(hwnd, GA_ROOT))
+    return root or hwnd
 
 
 def show_window_no_activate(hwnd: int) -> None:

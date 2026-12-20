@@ -15,6 +15,7 @@ from .ipc import ConfirmRequest
 from .review_prompt import build_review_clipboard_text
 from .win32_api import (
     flash_taskbar,
+    get_toplevel_hwnd,
     hide_window,
     open_path,
     show_window_foreground,
@@ -70,7 +71,7 @@ class AdminGateWindow:
         self._notebook.add(self._history_frame, text="Verlauf")
 
         self._root.update_idletasks()
-        self._hwnd = int(self._root.winfo_id())
+        self._hwnd = get_toplevel_hwnd(int(self._root.winfo_id()))
         hide_window(self._hwnd)
 
     def _build_history_tab(self, parent: ttk.Frame) -> tk.Text:
