@@ -22,7 +22,7 @@ Dependency-free Python 3.11+ elevated Windows system tray application (`ctypes` 
 
 ## Restarting the Tray Process
 
-WHEN restarting `AdminGate` after code changes -> run `scripts/Restart-AdminGate.ps1` (if running inside AdminGate itself, launch it detached with `-DelayMs 400` so the IPC reply finishes before `pythonw.exe` exits; if AdminGate is stopped, run it via `gsudo`):
+WHEN restarting `AdminGate` after code changes -> run `scripts/Restart-AdminGate.ps1` (if running inside AdminGate itself, launch it detached with `-DelayMs 400` so the IPC reply finishes before `pythonw.exe` exits; if AdminGate is stopped, run it from an elevated PowerShell via `Start-Process pwsh.exe -Verb RunAs`):
 
 ```powershell
 pwsh -NoProfile -File "L:\Dropbox\Prog\antigravity\AdminGate\scripts\Restart-AdminGate.ps1"
