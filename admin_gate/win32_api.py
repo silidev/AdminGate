@@ -9,6 +9,7 @@ from ctypes import wintypes
 from pathlib import Path
 
 WM_DESTROY = 0x0002
+WM_CLOSE = 0x0010
 WM_APP = 0x8000
 WM_TRAYICON = WM_APP + 1
 WM_UPDATE_TRAY = WM_APP + 2
@@ -35,6 +36,7 @@ SW_HIDE = 0
 SW_SHOWNA = 8
 SW_RESTORE = 9
 HWND_TOP = 0
+HWND_BOTTOM = 1
 SWP_NOSIZE = 0x0001
 SWP_NOMOVE = 0x0002
 SWP_NOACTIVATE = 0x0010
@@ -136,6 +138,8 @@ user32.SetWindowPos.argtypes = [
 user32.FlashWindowEx.argtypes = [ctypes.POINTER(FLASHWINFO)]
 user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
 user32.GetAncestor.restype = wintypes.HWND
+user32.IsWindowVisible.argtypes = [wintypes.HWND]
+user32.IsWindowVisible.restype = wintypes.BOOL
 shell32.Shell_NotifyIconW.argtypes = [wintypes.DWORD, ctypes.POINTER(NOTIFYICONDATAW)]
 shell32.Shell_NotifyIconW.restype = wintypes.BOOL
 shell32.IsUserAnAdmin.argtypes = []
@@ -158,12 +162,11 @@ def get_toplevel_hwnd(hwnd: int) -> int:
 
 
 def show_window_no_activate(hwnd: int) -> None:
-    """Show a window without stealing keyboard focus."""
-    if not hwnd:
+    """Show a hidden window in the background (HWND_BOTTOM) without stealing focus."""
+    if not hwnd or user32.IsWindowVisible(hwnd):
         return
-    user32.ShowWindow(hwnd, SW_SHOWNA)
     user32.SetWindowPos(
-        hwnd, HWND_TOP, 0, 0, 0, 0,
+        hwnd, HWND_BOTTOM, 0, 0, 0, 0,
         SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW,
     )
 

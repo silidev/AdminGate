@@ -30,6 +30,8 @@ WHEN restarting `AdminGate` after code changes -> run `scripts/Restart-AdminGate
 pwsh -NoProfile -File "L:\Dropbox\Prog\antigravity\AdminGate\scripts\Restart-AdminGate.ps1"
 ```
 
+AFTER restarting AdminGate -> verify BOTH `server.json` PID AND actual tray icon visibility in Explorer (e.g. via `TrayIconsMenu` `tray_reader`); never assume `server.json` alone means the tray icon registered (force-killing leaves stale `NIF_GUID` entries).
+
 ## Testing
 
 ```powershell

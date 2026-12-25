@@ -25,6 +25,7 @@ from .win32_api import (
     NOTIFYICONDATAW,
     TPM_RETURNCMD,
     TPM_RIGHTBUTTON,
+    WM_CLOSE,
     WM_CONTEXTMENU,
     WM_DESTROY,
     WM_LBUTTONUP,
@@ -69,6 +70,7 @@ class AdminGateTrayThread:
         self._enabled = True
         self._unread_count = 0
         self._pending_confirm = False
+        self._use_guid = True
 
         self._hwnd: int = 0
         self._icons: dict[str, int] = {}
@@ -127,12 +129,26 @@ class AdminGateTrayThread:
         nid.cbSize = ctypes.sizeof(NOTIFYICONDATAW)
         nid.hWnd = self._hwnd
         nid.uID = 1
-        nid.uFlags = flags | NIF_GUID
+        nid.uFlags = flags | (NIF_GUID if self._use_guid else 0)
         nid.uCallbackMessage = WM_TRAYICON
         nid.hIcon = self._icons[self._icon_key()]
         nid.szTip = self._tooltip_text()[:127]
-        nid.guidItem = (ctypes.c_byte * 16).from_buffer_copy(_TRAY_GUID.bytes_le)
+        if self._use_guid:
+            nid.guidItem = (ctypes.c_byte * 16).from_buffer_copy(_TRAY_GUID.bytes_le)
         return nid
+
+    def _add_tray_icon(self) -> bool:
+        """Register the tray icon, clearing any orphaned NIF_GUID or falling back."""
+        if self._use_guid:
+            stale = self._build_nid(0)
+            shell32.Shell_NotifyIconW(NIM_DELETE, ctypes.byref(stale))
+        nid = self._build_nid(NIF_MESSAGE | NIF_ICON | NIF_TIP)
+        ok = bool(shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid)))
+        if not ok and self._use_guid:
+            self._use_guid = False
+            nid = self._build_nid(NIF_MESSAGE | NIF_ICON | NIF_TIP)
+            ok = bool(shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid)))
+        return ok
 
     def _refresh_icon(self) -> None:
         nid = self._build_nid(NIF_ICON | NIF_TIP)
@@ -181,8 +197,10 @@ class AdminGateTrayThread:
 
     def _wndproc(self, hwnd: int, msg: int, wparam: int, lparam: int) -> int:
         if msg == self._taskbar_created_msg:
-            nid = self._build_nid(NIF_MESSAGE | NIF_ICON | NIF_TIP)
-            shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid))
+            self._add_tray_icon()
+            return 0
+        if msg == WM_CLOSE:
+            self._on_exit()
             return 0
         if msg == WM_UPDATE_TRAY:
             self._refresh_icon()
@@ -215,8 +233,7 @@ class AdminGateTrayThread:
         self._hwnd = user32.CreateWindowExW(
             0, cls_name, cls_name, 0, 0, 0, 0, 0, None, None, wc.hInstance, None
         )
-        nid = self._build_nid(NIF_MESSAGE | NIF_ICON | NIF_TIP)
-        shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid))
+        self._add_tray_icon()
         promote_tray_icon("AdminGate")
         self._ready.set()
 
