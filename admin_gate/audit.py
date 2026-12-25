@@ -81,17 +81,10 @@ def append_audit_entry(entry: AuditEntry, path: Path) -> None:
             handle.write(line)
 
 
-def load_recent_entries(path: Path, limit: int = 100) -> list[AuditEntry]:
-    """Load up to `limit` most recent AuditEntry records (newest last)."""
-    if not path.exists() or limit <= 0:
-        return []
-    with _AUDIT_LOCK:
-        try:
-            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-        except OSError:
-            return []
+def _parse_audit_lines(lines: list[str]) -> list[AuditEntry]:
+    """Parse JSONL lines into AuditEntry objects, skipping blank or invalid lines."""
     entries: list[AuditEntry] = []
-    for raw_line in lines[-limit:]:
+    for raw_line in lines:
         if not raw_line.strip():
             continue
         try:
@@ -101,3 +94,27 @@ def load_recent_entries(path: Path, limit: int = 100) -> list[AuditEntry]:
         if isinstance(parsed, dict):
             entries.append(AuditEntry.from_dict(parsed))
     return entries
+
+
+def load_recent_entries(path: Path, limit: int = 100) -> list[AuditEntry]:
+    """Load up to `limit` most recent AuditEntry records (newest last)."""
+    if not path.exists() or limit <= 0:
+        return []
+    with _AUDIT_LOCK:
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            return []
+    return _parse_audit_lines(lines[-limit:])
+
+
+def load_all_entries(path: Path) -> list[AuditEntry]:
+    """Load all AuditEntry records from audit.jsonl (oldest first)."""
+    if not path.exists():
+        return []
+    with _AUDIT_LOCK:
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            return []
+    return _parse_audit_lines(lines)

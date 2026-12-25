@@ -14,6 +14,7 @@ from .ansi import configure_ansi_tags, ensure_ansi_tag, parse_ansi
 from .audit import AuditEntry, load_recent_entries
 from .highlight import configure_syntax_tags, tokenize_command
 from .ipc import ConfirmRequest
+from .review_bar import ReviewBanner
 from .review_prompt import build_review_clipboard_text
 from .win32_api import (
     flash_taskbar,
@@ -52,8 +53,10 @@ class AdminGateWindow:
         audit_path: Path,
         show_without_focus: Callable[[], bool],
         on_state_change: Callable[[int, bool], None],
+        review_state_path: Path | None = None,
     ) -> None:
         self._audit_path = audit_path
+        self._review_state_path = review_state_path or (audit_path.parent / "review_state.json")
         self._show_without_focus = show_without_focus
         self._on_state_change = on_state_change
         self._queue: queue.Queue[tuple[str, Any]] = queue.Queue()
@@ -64,6 +67,13 @@ class AdminGateWindow:
         self._root.geometry("920x620")
         self._root.minsize(640, 420)
         self._root.protocol("WM_DELETE_WINDOW", self._on_close_button)
+
+        self._review_banner = ReviewBanner(
+            self._root,
+            audit_path=self._audit_path,
+            review_state_path=self._review_state_path,
+        )
+        self._review_banner.pack(fill=tk.X, padx=6, pady=(6, 0))
 
         self._notebook = ttk.Notebook(self._root)
         self._notebook.pack(fill=tk.BOTH, expand=True, padx=6, pady=6)
@@ -127,8 +137,14 @@ class AdminGateWindow:
     def mainloop(self) -> None:
         """Start the Tkinter event loop."""
         self._refresh_history()
+        self._review_banner.refresh()
         self._root.after(150, self._drain_queue)
+        self._root.after(60000, self._schedule_banner_refresh)
         self._root.mainloop()
+
+    def _schedule_banner_refresh(self) -> None:
+        self._review_banner.refresh()
+        self._root.after(60000, self._schedule_banner_refresh)
 
     def _on_close_button(self) -> None:
         hide_window(self._hwnd)
@@ -145,6 +161,7 @@ class AdminGateWindow:
                     self._clear_confirm_bar(payload.request.conversation_id)
                 elif kind == "show_foreground":
                     self._refresh_history()
+                    self._review_banner.refresh()
                     show_window_foreground(self._hwnd)
                 elif kind == "quit":
                     self._root.quit()
@@ -331,3 +348,4 @@ class AdminGateWindow:
         self._history_text.config(state=tk.DISABLED)
         for entry in entries:
             self._append_entry_to_text(self._history_text, entry)
+        self._review_banner.refresh()

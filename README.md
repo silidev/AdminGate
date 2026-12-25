@@ -12,7 +12,11 @@ Many Windows tasks briefly need administrator privileges. Instead of blindly cli
   - Each active conversation gets its own tab, appending new commands at the bottom.
   - ANSI colors and formatting in command output are rendered natively (other control escape sequences are stripped), and logged shell commands are syntax-highlighted for readability.
   - Use **Mark tab as seen** or **Mark all seen & close** to clear reviewed entries and hide the window again.
-  - Use **Copy with Prompt** to copy the displayed log together with a security-review prompt for an independent AI check.
+  - Use **Copy with Prompt** on individual tabs to copy that tab's log together with a security-review prompt for an independent AI check.
+  - **AI Security Review Banner (`KI-Sicherheitsprüfung`):**
+    - Shows how many commands have not been checked by an external AI yet, their combined size, and how long they have been accumulating.
+    - Click **KI-Check kopieren** to copy all unreviewed commands with a security-review prompt to the clipboard and persistently mark them as checked (so the next copy only includes new commands).
+    - Click **ⓘ** next to the button for a quick explanation and the timestamp of the last check.
   - The **History** tab keeps the full log from `%LOCALAPPDATA%\AdminGate\audit.jsonl` accessible at any time.
 - **Audit Logging:**
   - Inline commands and `-File` scripts are logged with their **complete content** in `%LOCALAPPDATA%\AdminGate\audit.jsonl`, the log window, and **Copy with Prompt**.
@@ -29,6 +33,9 @@ pwsh -NoProfile -File ".\scripts\Install-AdminGateTask.ps1"
 ## Antigravity Plugin / Skill
 This repository also ships as an Antigravity plugin (`plugin.json`) with the bundled `admin-elevation` skill at `skills/admin-elevation/SKILL.md`.
 Add `AdminGate` to your `plugins.json` `include_only` list to use the exact same skill directly from this repo with no duplicate copies.
+
+## In Testing
+- Persistent AI security review accumulator banner (`KI-Check kopieren` + `ⓘ` info button) that tracks unreviewed commands across sessions and marks copied entries as checked.
 
 ## Tested On
 - Windows 10 Pro (64-bit)

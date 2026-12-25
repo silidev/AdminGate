@@ -58,6 +58,11 @@ def get_audit_path(data_dir: Path | None = None) -> Path:
     return (data_dir or get_data_dir()) / "audit.jsonl"
 
 
+def get_review_state_path(data_dir: Path | None = None) -> Path:
+    """Return the path to review_state.json."""
+    return (data_dir or get_data_dir()) / "review_state.json"
+
+
 def ensure_config_file(path: Path | None = None) -> Path:
     """Create config.json with defaults if missing and return its path."""
     target = path or get_config_path()

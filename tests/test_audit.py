@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from admin_gate.audit import AuditEntry, append_audit_entry, load_recent_entries
+from admin_gate.audit import AuditEntry, append_audit_entry, load_all_entries, load_recent_entries
 
 
 class TestAudit(unittest.TestCase):
@@ -34,6 +34,9 @@ class TestAudit(unittest.TestCase):
             recent = load_recent_entries(path, limit=3)
             self.assertEqual(len(recent), 3)
             self.assertEqual([e.id for e in recent], ["id-2", "id-3", "id-4"])
+            all_entries = load_all_entries(path)
+            self.assertEqual(len(all_entries), 5)
+            self.assertEqual([e.id for e in all_entries], [f"id-{i}" for i in range(5)])
 
 
 if __name__ == "__main__":
