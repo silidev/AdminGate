@@ -10,7 +10,9 @@ from pathlib import Path
 from tkinter import ttk
 from typing import Any, Callable
 
+from .ansi import configure_ansi_tags, ensure_ansi_tag, parse_ansi
 from .audit import AuditEntry, load_recent_entries
+from .highlight import configure_syntax_tags, tokenize_command
 from .ipc import ConfirmRequest
 from .review_prompt import build_review_clipboard_text
 from .win32_api import (
@@ -104,6 +106,8 @@ class AdminGateWindow:
         text.tag_configure("error", foreground="#f48771", font=("Consolas", 9, "bold"))
         text.tag_configure("warn", foreground="#cca700", font=("Consolas", 9, "bold"))
         text.tag_configure("stderr", foreground="#f48771")
+        configure_syntax_tags(text)
+        configure_ansi_tags(text)
         return text
 
     def enqueue(self, kind: str, payload: Any) -> None:
@@ -292,18 +296,30 @@ class AdminGateWindow:
             lambda b=button: b.winfo_exists() and b.config(text="Copy with Prompt"),
         )
 
+    def _insert_ansi(self, widget: tk.Text, content: str, base_tags: tuple[str, ...] = ()) -> None:
+        for chunk, sgr_tags in parse_ansi(content):
+            resolved = tuple(ensure_ansi_tag(widget, tag) for tag in sgr_tags)
+            tags = base_tags + resolved
+            if tags:
+                widget.insert(tk.END, chunk, tags)
+            else:
+                widget.insert(tk.END, chunk)
+
     def _append_entry_to_text(self, widget: tk.Text, entry: AuditEntry) -> None:
         status_tag = "ok" if entry.status == "ok" else ("warn" if entry.status in ("paused", "denied") else "error")
         widget.config(state=tk.NORMAL)
         widget.insert(tk.END, f"[{entry.timestamp}] ", "header")
         widget.insert(tk.END, f"{entry.status.upper()} (exit {entry.exit_code}, {entry.duration_ms} ms)\n", status_tag)
-        widget.insert(tk.END, f"$ ({entry.shell}) {entry.command}\n", "cmd")
+        widget.insert(tk.END, f"$ ({entry.shell}) ", "cmd")
+        for chunk, tag in tokenize_command(entry.shell, entry.command):
+            widget.insert(tk.END, chunk, tag)
+        widget.insert(tk.END, "\n")
         if entry.working_dir:
             widget.insert(tk.END, f"cwd: {entry.working_dir}\n", "meta")
         if entry.stdout.strip():
-            widget.insert(tk.END, f"{entry.stdout.rstrip()}\n")
+            self._insert_ansi(widget, f"{entry.stdout.rstrip()}\n")
         if entry.stderr.strip():
-            widget.insert(tk.END, f"{entry.stderr.rstrip()}\n", "stderr")
+            self._insert_ansi(widget, f"{entry.stderr.rstrip()}\n", ("stderr",))
         widget.insert(tk.END, "\n")
         widget.see(tk.END)
         widget.config(state=tk.DISABLED)

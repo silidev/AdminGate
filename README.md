@@ -10,6 +10,7 @@ Many Windows tasks briefly need administrator privileges. Instead of blindly cli
   - **Icon colors:** Blue = active, Orange = unseen actions, Red (`!`) = destructive command awaiting approval, Gray = paused.
 - **Log Window:**
   - Each active conversation gets its own tab, appending new commands at the bottom.
+  - ANSI colors and formatting in command output are rendered natively (other control escape sequences are stripped), and logged shell commands are syntax-highlighted for readability.
   - Use **Mark tab as seen** or **Mark all seen & close** to clear reviewed entries and hide the window again.
   - Use **Copy with Prompt** to copy the displayed log together with a security-review prompt for an independent AI check.
   - The **History** tab keeps the full log from `%LOCALAPPDATA%\AdminGate\audit.jsonl` accessible at any time.
